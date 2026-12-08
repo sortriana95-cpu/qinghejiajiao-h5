@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f6f8">
+  <meta name="description" content="选择江苏的城市和区县，查找当地家教微信群。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>江苏家教资源</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./public.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="./"><span class="book-icon" aria-hidden="true"></span>江苏家教资源</a>
+    </div>
+  </header>
+  <main class="shell content" id="page" aria-busy="true">
+    <p class="feedback" role="status">正在加载地区…</p>
+  </main>
+  <footer class="shell footer">资源由群主提供，请自行核实信息。</footer>
+  <dialog class="qr-dialog" id="qr-dialog" aria-labelledby="qr-dialog-title">
+    <div>
+      <div class="dialog-header">
+        <h2 id="qr-dialog-title">微信群二维码</h2>
+        <button class="close-button" type="button" aria-label="关闭" autofocus>×</button>
+      </div>
+      <img class="qr-image" alt="微信群二维码" draggable="false">
+      <p>在微信中长按图片，选择「识别图中二维码」。</p>
+    </div>
+  </dialog>
+  <noscript>请开启 JavaScript 后浏览江苏家教群。</noscript>
+</body>
+</html>
