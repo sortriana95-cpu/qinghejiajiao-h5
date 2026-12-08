@@ -1,0 +1,83 @@
+name: 管理群二维码并发布
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/publish-qr.yml
+      - .github/scripts/qr-pages.mjs
+      - index.html
+      - catalog.mjs
+      - public.mjs
+      - styles.css
+      - groups.json
+      - admin/index.html
+      - qr/**
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 操作（发布或换码、下架、或仅重新部署）
+        type: choice
+        options: [publish, unpublish, deploy]
+        default: publish
+      district:
+        description: 区县代码（如皋市 320682，如东县 320623，海安市 320685）
+        type: string
+        default: '320682'
+      expires:
+        description: 微信二维码到期时间（北京时间，格式 YYYY-MM-DD HH:mm，仅发布时必填）
+        type: string
+      title:
+        description: 群名称（选填，留空沿用原名称或区县默认名称）
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: qinghe-pages
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: 更新群码并打包
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: 更新区县群码
+        if: github.event_name == 'workflow_dispatch' && inputs.operation != 'deploy'
+        env:
+          QR_OPERATION: ${{ inputs.operation }}
+          QR_DISTRICT: ${{ inputs.district }}
+          QR_EXPIRES: ${{ inputs.expires }}
+          QR_TITLE: ${{ inputs.title }}
+        run: |
+          node .github/scripts/qr-pages.mjs "$QR_OPERATION"
+          git add -A -- groups.json qr/ incoming/
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "更新区县群二维码"
+            git push origin HEAD:main
+          fi
+      - name: 打包 H5
+        run: node .github/scripts/qr-pages.mjs build
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: .pages
+
+  deploy:
+    name: 发布 GitHub Pages
+    needs: prepare
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4
