@@ -2,118 +2,26 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#f5f6f8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>二维码管理 · 江苏家教资源</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>群二维码管理 · 江苏家教资源</title>
   <link rel="stylesheet" href="../styles.css">
-  <link rel="stylesheet" href="./admin.css">
-  <script type="module" src="./admin.mjs"></script>
 </head>
-<body class="is-login">
+<body>
   <header class="topbar">
-    <div class="admin-shell topbar-inner">
+    <div class="shell topbar-inner">
       <a class="brand" href="../"><span class="book-icon" aria-hidden="true"></span>江苏家教资源</a>
-      <div class="header-actions">
-        <a class="back-link admin-back" href="../">访问 H5</a>
-        <button class="secondary-button" id="sign-out" type="button" hidden>退出</button>
-      </div>
     </div>
   </header>
-  <main class="admin-shell admin-main">
-    <section class="panel login-panel" id="login">
-      <span class="admin-logo" aria-hidden="true"><span class="book-icon"></span></span>
-      <h1>资源管理后台</h1>
-      <p class="intro">连接发布仓库，即可上传和更新区县群二维码。</p>
-      <form id="connect" autocomplete="off">
-        <label>GitHub 仓库
-          <input id="repository" placeholder="owner/repo" required autocomplete="off" spellcheck="false">
-        </label>
-        <label>GitHub 细粒度访问令牌
-          <input id="token" type="password" required autocomplete="off">
-        </label>
-        <p class="hint">使用只授权发布仓库、具备 Contents 读写权限的个人访问令牌。令牌仅保留在当前页面内存中。</p>
-        <button type="submit" class="primary-button">连接仓库</button>
-        <p id="connect-feedback" class="status-message" role="status"></p>
-      </form>
-    </section>
-    <a class="login-home" href="../">返回首页</a>
-    <section id="dashboard" hidden>
-      <div class="dashboard-title">
-        <div><h1>资源管理</h1><p id="source-label" class="intro"></p></div>
-        <button class="secondary-button" id="refresh-list" type="button">刷新列表</button>
-      </div>
-      <dl class="stats">
-        <div><dt>有效</dt><dd id="live-count">0</dd></div>
-        <div><dt>7 天内到期</dt><dd id="soon-count">0</dd></div>
-        <div><dt>已下架</dt><dd id="offline-count">0</dd></div>
-      </dl>
-      <p id="publish-feedback" class="status-message" role="status"></p>
-      <div class="work-grid">
-        <section class="list-panel" aria-labelledby="list-title">
-          <div class="list-header">
-            <h2 id="list-title">区县二维码</h2>
-            <div class="city-chips" id="city-chips" aria-label="按城市筛选" role="group"></div>
-            <div class="filters">
-              <label>区县<input id="area-filter" type="search" placeholder="输入区县名称"></label>
-              <label>状态
-                <select id="status-filter">
-                  <option value="">全部状态</option>
-                  <option value="active">有效</option>
-                  <option value="soon">7 天内到期</option>
-                  <option value="expired">已过期</option>
-                  <option value="offline">已下架</option>
-                  <option value="empty">待上传</option>
-                </select>
-              </label>
-            </div>
-          </div>
-          <div class="resource-list" id="area-rows"></div>
-          <p class="list-empty" id="list-empty" hidden>没有符合筛选条件的区县。</p>
-        </section>
-        <div class="admin-bottom"><button class="primary-button" id="new-group" type="button">＋ 新增资源</button></div>
-        <dialog class="panel editor-panel" id="editor" aria-labelledby="editor-title">
-          <div class="editor-header">
-            <div><h2 id="editor-title" tabindex="-1"></h2><p id="editor-location" class="hint"></p></div>
-            <button class="close-button" id="close-editor" type="button" aria-label="关闭编辑">×</button>
-          </div>
-          <form id="edit-form">
-            <fieldset id="edit-fields">
-              <div class="editor-region" id="editor-region" hidden>
-                <label>所属城市<select id="editor-city"></select></label>
-                <label>区县<select id="editor-area"></select></label>
-              </div>
-              <label>群名称<input id="group-title" required maxlength="50"></label>
-              <label>简介 <span class="hint">选填</span><textarea id="group-description" rows="2" maxlength="280"></textarea></label>
-              <label>有效期（北京时间）<input id="expiry" type="datetime-local" required></label>
-              <div class="publish-state" role="group" aria-label="状态">
-                <label><input name="listing-status" id="published" type="radio" value="on">上架</label>
-                <label><input name="listing-status" id="unpublished" type="radio" value="off">下架</label>
-              </div>
-              <div class="upload-area" id="drop-zone">
-                <img id="image-preview" alt="当前二维码预览" hidden>
-                <label class="secondary-button file-label">选择二维码图片
-                  <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,.png,.jpg,.jpeg,.webp,.gif">
-                </label>
-                <p id="image-hint" class="hint">支持拖放。JPG、PNG、WebP 或 GIF，最大 5 MB。</p>
-                <p id="image-error" class="field-error" role="status" hidden></p>
-              </div>
-              <p class="hint">换码时填写微信显示的到期时间。过期后，H5 自动隐藏二维码。</p>
-              <div class="editor-actions">
-                <button class="secondary-button" id="cancel-editor" type="button">取消</button>
-                <button class="primary-button" type="submit">保存并发布</button>
-                <button class="secondary-button" id="delete-group" type="button" hidden>移除二维码</button>
-              </div>
-              <p class="hint">保存后，GitHub Pages 构建完成时对访客生效。</p>
-            </fieldset>
-            <p id="editor-feedback" class="status-message" role="status"></p>
-          </form>
-        </dialog>
-      </div>
+  <main class="shell content">
+    <section class="empty-card">
+      <h1>群二维码管理</h1>
+      <p>登录 GitHub，在项目仓库上传二维码图片，然后运行发布流程。如皋市的图片命名为 320682.png，按微信显示的北京时间填写到期时间。</p>
+      <a class="secondary-button" href="https://github.com/sortriana95-cpu/qinghejiajiao-h5/upload/main/incoming">上传图片</a>
+      <a class="secondary-button" href="https://github.com/sortriana95-cpu/qinghejiajiao-h5/actions/workflows/publish-qr.yml">打开发布流程</a>
     </section>
   </main>
-  <noscript>请开启 JavaScript 后管理二维码。</noscript>
 </body>
 </html>
